@@ -65,6 +65,8 @@ in
       # pkgs.unstable.ollama
       pkgs.llm-agents.claude-code
       pkgs.llm-agents.claude-desktop
+      pkgs.llm-agents.paseo
+      pkgs.llm-agents.paseo-desktop
       pkgs.unstable.orca-slicer
       pkgs.micasa
       pkgs.android-tools
@@ -153,7 +155,7 @@ in
 
     printing = {
       enable = true;
-      drivers = [ pkgs.cups-brother-hl3140cw ];
+      # drivers = [ pkgs.cups-brother-hl3140cw ];
     };
     thinkfan = {
       enable = true;

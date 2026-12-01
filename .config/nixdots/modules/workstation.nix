@@ -19,6 +19,7 @@ let
     matcha-gtk-theme
     qogir-icon-theme
     atuin
+    ghostty
   ];
   morePackages = with pkgs; [
     supersonic-wayland

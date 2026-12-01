@@ -133,6 +133,11 @@ in
                 value = stellaTSIP;
               }
               {
+                name = "postiz.typish.dev";
+                type = "A";
+                value = stellaTSIP;
+              }
+              {
                 name = "elemao.typish.dev";
                 type = "A";
                 value = typishDevIp;
@@ -197,6 +202,8 @@ in
         "~^0:next\.typish\.io:/index\.php/apps/gpoddersync/" 0;
         "~^0:next\.typish\.io:/remote\.php/dav/public-calendars/.*\?export" 0;
         "~^0:headscale\.typish\.io:" 0;
+        # social networks fetch post media by URL
+        "~^0:postiz\.typish\.dev:/uploads/" 0;
       }
     '';
   };

@@ -95,9 +95,26 @@ in
   services = {
     openssh = {
       enable = true;
+      # No RSA host key: assume RSA signatures are forgeable.
+      hostKeys = [
+        {
+          type = "ed25519";
+          path = "/etc/ssh/ssh_host_ed25519_key";
+        }
+      ];
       settings = {
         PasswordAuthentication = false;
         PermitRootLogin = "no";
+        # Post-quantum hybrid key exchange only (harvest-now-decrypt-later).
+        KexAlgorithms = [
+          "mlkem768x25519-sha256"
+          "sntrup761x25519-sha512"
+          "sntrup761x25519-sha512@openssh.com"
+        ];
+        # No RSA signatures; allow PQ-hybrid ML-DSA keys alongside ed25519.
+        # (Strings, not lists: the NixOS module only comma-joins a few keys.)
+        HostKeyAlgorithms = "ssh-mldsa44-ed25519,ssh-ed25519";
+        PubkeyAcceptedAlgorithms = "ssh-mldsa44-ed25519,ssh-ed25519,sk-ssh-ed25519@openssh.com";
         AcceptEnv = [
           "VTE_VERSION"
           "TERM"

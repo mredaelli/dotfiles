@@ -139,6 +139,10 @@ if status --is-interactive
   set fish_cursor_visual block
   fish_vi_key_bindings
 
+  if type -q devenv
+    devenv hook fish | source
+  end
+
   if type -q atuin
     atuin init fish | source
   end
@@ -155,3 +159,6 @@ set -Ux FZF_DEFAULT_OPTS "\
 --color=fg:#cdd6f4,header:#f38ba8,info:#cba6f7,pointer:#f5e0dc \
 --color=marker:#f5e0dc,fg+:#cdd6f4,prompt:#cba6f7,hl+:#f38ba8"
 
+
+# Added by Paseo
+fish_add_path $HOME/.local/bin
