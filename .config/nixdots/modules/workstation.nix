@@ -9,7 +9,6 @@ let
     libnotify
     pavucontrol
     imv
-    nitrogen
     tridactyl-native
     zathura
     mpv
@@ -22,7 +21,7 @@ let
     ghostty
   ];
   morePackages = with pkgs; [
-    supersonic-wayland
+    supersonic
     gthumb
     mdcat
     viddy

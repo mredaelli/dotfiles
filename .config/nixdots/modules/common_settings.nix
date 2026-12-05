@@ -66,12 +66,12 @@ in
       );
     })
   ];
-
   nixpkgs.config = baseConfig // {
     allowUnfree = true;
     android_sdk.accept_license = true;
-    pulseaudio = true;
-
+    permittedInsecurePackages = [
+      "firefox-esr-140-bin-unwrapped-140.17.0esr"
+    ];
     packageOverrides =
       let
         unstable = import <nixos-unstable> { config = baseConfig; };

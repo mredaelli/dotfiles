@@ -35,8 +35,8 @@ if type -q bat
 end
 
 if type -q eza
-  alias ls='eza --icons'
-  alias ll='eza -l --git --icons --color-scale'
+  alias ls='eza --icons=auto'
+  alias ll='eza -l --git --icons=auto --color-scale'
 end
 
 if type -q nvim
@@ -131,6 +131,10 @@ end
 if type -q fd
   export FZF_DEFAULT_COMMAND='fd --type f'
   export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
+end
+
+if type -q paseo
+  fish_add_path $HOME/.local/bin
 end
 
 if status --is-interactive
