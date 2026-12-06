@@ -23,9 +23,9 @@
     recommendedTlsSettings = true;
 
     appendHttpConfig = ''
-      # Overrides recommendedTlsSettings' Groups (last one wins): PQ hybrids first, no P-256.
-      ssl_conf_command Groups "SecP384r1MLKEM1024:X25519MLKEM768:P-384:X25519";
       limit_conn_zone $binary_remote_addr zone=addr_poetry:10m;
+      # PQ hybrids first, no P-256 (overrides recommendedTlsSettings; last one wins).
+      ssl_conf_command Groups "SecP384r1MLKEM1024:X25519MLKEM768:P-384:X25519";
     '';
   };
 
