@@ -15,7 +15,12 @@ let
   };
   pinnedHosts = lib.mapAttrs' (
     file: _: lib.nameValuePair (lib.removeSuffix ".pub" file) (hostKeyDir + "/${file}")
-  ) (lib.filterAttrs (f: t: t == "regular" && lib.hasSuffix ".pub" f) (builtins.readDir hostKeyDir));
+  ) (
+    lib.filterAttrs (f: t: t == "regular" && lib.hasSuffix ".pub" f) (
+      # Missing on a host whose checkout lacks keys/: pin nothing rather than fail.
+      if builtins.pathExists hostKeyDir then builtins.readDir hostKeyDir else { }
+    )
+  );
   namesFor = h: [
     h
     "${h}.ts.typish.io"
