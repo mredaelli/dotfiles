@@ -1,5 +1,27 @@
-{ ... }:
+{ config, lib, ... }:
 let
+  # PQ-hybrid SSH host keys pinned in the repo: keys/hosts/<hostname>.pub
+  # (fetch over an already-trusted connection:
+  #   ssh <host> cat /etc/ssh/ssh_host_mldsa44_ed25519_key.pub > keys/hosts/<host>.pub)
+  hostKeyDir = ../keys/hosts;
+  # Names each machine is reached by, besides <name> and <name>.ts.typish.io.
+  hostAliases = {
+    stella = [
+      "stella.typish.io"
+      "100.96.0.1"
+    ];
+    salsiccia = [ "typish.io" ];
+    orual = [ "192.168.0.75" ];
+  };
+  pinnedHosts = lib.mapAttrs' (
+    file: _: lib.nameValuePair (lib.removeSuffix ".pub" file) (hostKeyDir + "/${file}")
+  ) (lib.filterAttrs (f: t: t == "regular" && lib.hasSuffix ".pub" f) (builtins.readDir hostKeyDir));
+  namesFor = h: [
+    h
+    "${h}.ts.typish.io"
+  ] ++ (hostAliases.${h} or [ ]);
+  pinnedNames = lib.concatMap namesFor (lib.attrNames pinnedHosts);
+  pqOnly = config.my.ssh.pqOnly;
   baseConfig = {
     allowUnfree = true;
   };
@@ -41,7 +63,14 @@ in
     "it_IT.UTF-8/UTF-8"
   ];
 
-  imports = [ ../cachix.nix ];
+  imports = [
+    ../cachix.nix
+    {
+      # Flip to true (per host or here) if a practical Ed25519 break is announced.
+      # Before doing so on stella: move gitolite keydir/ and the silverbullet-sync key to mldsa.
+      options.my.ssh.pqOnly = lib.mkEnableOption "PQ-hybrid (ML-DSA) only SSH host key and user authentication";
+    }
+  ];
 
   nixpkgs.overlays = [
     (
@@ -90,6 +119,25 @@ in
 
   time.timeZone = "Europe/Rome";
 
+  # Client: trust only the pinned PQ-hybrid key for our own machines (a forged
+  # ed25519 signature can't impersonate them); prefer it everywhere else.
+  programs.ssh.knownHosts = lib.mapAttrs' (
+    h: f:
+    lib.nameValuePair "${h}-mldsa" {
+      hostNames = namesFor h;
+      publicKeyFile = f;
+    }
+  ) pinnedHosts;
+  programs.ssh.extraConfig =
+    lib.optionalString (pinnedNames != [ ]) ''
+      Match host ${lib.concatStringsSep "," pinnedNames}
+        HostKeyAlgorithms ssh-mldsa44-ed25519
+      Match all
+    ''
+    + ''
+      HostKeyAlgorithms ^ssh-mldsa44-ed25519
+    '';
+
   security.sudo.wheelNeedsPassword = false;
 
   services = {
@@ -101,11 +149,11 @@ in
           type = "mldsa44-ed25519";
           path = "/etc/ssh/ssh_host_mldsa44_ed25519_key";
         }
-        {
-          type = "ed25519";
-          path = "/etc/ssh/ssh_host_ed25519_key";
-        }
-      ];
+      ]
+      ++ lib.optional (!pqOnly) {
+        type = "ed25519";
+        path = "/etc/ssh/ssh_host_ed25519_key";
+      };
       settings = {
         PasswordAuthentication = false;
         PermitRootLogin = "no";
@@ -121,10 +169,14 @@ in
           "chacha20-poly1305@openssh.com"
         ];
         Macs = [ "hmac-sha2-512-etm@openssh.com" ];
-        # No RSA signatures; allow PQ-hybrid ML-DSA keys alongside ed25519.
+        # No RSA signatures. ed25519 still allowed alongside ML-DSA unless my.ssh.pqOnly.
         # (Strings, not lists: the NixOS module only comma-joins a few keys.)
-        HostKeyAlgorithms = "ssh-mldsa44-ed25519,ssh-ed25519";
-        PubkeyAcceptedAlgorithms = "ssh-mldsa44-ed25519,ssh-ed25519,sk-ssh-ed25519@openssh.com";
+        HostKeyAlgorithms = if pqOnly then "ssh-mldsa44-ed25519" else "ssh-mldsa44-ed25519,ssh-ed25519";
+        PubkeyAcceptedAlgorithms =
+          if pqOnly then
+            "ssh-mldsa44-ed25519"
+          else
+            "ssh-mldsa44-ed25519,ssh-ed25519,sk-ssh-ed25519@openssh.com";
         AcceptEnv = [
           "VTE_VERSION"
           "TERM"
