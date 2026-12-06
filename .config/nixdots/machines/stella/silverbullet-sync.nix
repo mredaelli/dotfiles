@@ -6,7 +6,7 @@ in {
   systemd.tmpfiles.rules = [
     "d /data/silverbullet/ 0700 silverbullet silverbullet -"
   ];
-  programs.ssh.knownHosts.stella.publicKeyFile = "/etc/ssh/ssh_host_ed25519_key.pub";
+  # stella's host key is pinned via keys/hosts/stella.pub (modules/common_settings.nix).
 
   systemd.services.silverbullet-git-sync = {
     path = [ pkgs.git pkgs.openssh ];
