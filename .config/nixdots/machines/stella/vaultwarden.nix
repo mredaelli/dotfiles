@@ -25,7 +25,7 @@ in
       domain = "https://${domain}";
       smtpHost = "localhost";
       smtpFrom = "bitwarden@typish.io";
-      signupsAllowed = "true";
+      signupsAllowed = false;
       # YUBICO_CLIENT_ID = 57056;
       # YUBICO_SECRET_KEY = yubico_secret;
       # YUBICO_SERVER=http://yourdomain.com/wsapi/2.0/verify

@@ -111,7 +111,8 @@
   services.gitolite = {
     enable = true;
     dataDir = "/data/gitolite";
-    adminPubkey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJtRIecnDtJ+i39zl1U+bTQ//Q59ILtO4ZywRljOz6lx turing@gimli";
+    # Only applied on first `gitolite setup`; an existing install needs keydir/ updated via gitolite-admin.
+    adminPubkey = builtins.readFile ../../keys/turing-gimli-mldsa44-ed25519.pub;
   };
   systemd.services.b2Backup = {
     enable = true;

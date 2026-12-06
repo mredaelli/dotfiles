@@ -98,6 +98,10 @@ in
       # No RSA host key: assume RSA signatures are forgeable.
       hostKeys = [
         {
+          type = "mldsa44-ed25519";
+          path = "/etc/ssh/ssh_host_mldsa44_ed25519_key";
+        }
+        {
           type = "ed25519";
           path = "/etc/ssh/ssh_host_ed25519_key";
         }
@@ -111,6 +115,12 @@ in
           "sntrup761x25519-sha512"
           "sntrup761x25519-sha512@openssh.com"
         ];
+        # 256-bit symmetric only (CIRG: use the highest security level available).
+        Ciphers = [
+          "aes256-gcm@openssh.com"
+          "chacha20-poly1305@openssh.com"
+        ];
+        Macs = [ "hmac-sha2-512-etm@openssh.com" ];
         # No RSA signatures; allow PQ-hybrid ML-DSA keys alongside ed25519.
         # (Strings, not lists: the NixOS module only comma-joins a few keys.)
         HostKeyAlgorithms = "ssh-mldsa44-ed25519,ssh-ed25519";

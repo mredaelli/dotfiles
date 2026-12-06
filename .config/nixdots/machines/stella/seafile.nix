@@ -9,7 +9,6 @@ in {
     enable = true;
 
     adminEmail = "massimo@typish.io";
-    initialAdminPassword = "change this later!";
 
     ccnetSettings.General.SERVICE_URL = "https://${domain}";
     dataDir = "/data/seafile";

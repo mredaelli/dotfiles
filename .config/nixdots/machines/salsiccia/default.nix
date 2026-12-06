@@ -22,6 +22,8 @@
   security.acme = {
     defaults.email = "massimo.acme@typish.io";
     acceptTerms = true;
+    # P-256 deprecated (Chrome/Edge distrust P-256 CAs from 2027-03-15; LE recommends P-384).
+    defaults.keyType = "ec384";
   };
 
   boot.loader.grub.enable = true;
